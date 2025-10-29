@@ -9,7 +9,6 @@ enum class CardSuit {
     SPADES,
     HEARTS,
     DIAMONDS,
-    IN121,
     ;
 
     /**
