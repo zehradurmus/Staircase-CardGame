@@ -1,0 +1,84 @@
+package service
+
+import entity.*
+import kotlin.test.*
+
+/**
+ * This test class verifies the functionality of the DiscardCard method in PlayerActionService
+ * It tests 3 possibilities:
+ * 1. Failing because player has already made a move
+ * 2. Failing because the player does not have a hand card
+ * 3. Successful action
+ *
+ */
+
+class PlayerActionServiceDiscardCardTest {
+
+    private lateinit var rootService: RootService
+    private lateinit var playerActionService: PlayerActionService
+    private lateinit var gameService: GameService
+
+
+    private lateinit var game: CardStairsGame
+    private lateinit var player1: Player
+    private lateinit var player2: Player
+
+    private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
+    private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
+
+    @BeforeTest
+    fun setUp() {
+        rootService = RootService()
+        gameService = GameService(rootService)
+        game = CardStairsGame()
+        player1 = Player(name = "Alice")
+        player2 = Player(name = "Bob")
+        game.players.add(player1)
+        game.players.add(player2)
+        game.currentPlayer = 0
+    }
+
+    /**
+     * This test should throw IllegalStateException because the player has already made a move.
+     */
+    @Test
+    fun discardCardPlayerHasNotMadeMove() {
+        player1.hasMadeMove = true
+        player1.hand.add(cardH3)
+
+        assertFailsWith<IllegalStateException> { playerActionService.discardCard(cardH3)
+        }
+    }
+
+    /**
+     * This test should throw IllegalArgumentException because player does not have a hand card.
+     */
+    @Test
+    fun discardCardPlayerDoesNotHaveHandCard() {
+        player1.hasMadeMove = false
+        player1.hand.add(cardH3)
+        player1.hand.clear()
+
+        assertFailsWith<IllegalArgumentException> { playerActionService.discardCard(cardH3)
+        }
+    }
+
+    /**
+     * This test should succeed.
+     */
+    @Test
+    fun discardCardSuccess() {
+        player2.hasMadeMove = false
+        player2.hand.add(cardS2)
+        game.drawPile.clear()
+
+        playerActionService.discardCard(cardS2)
+        assertTrue(player2.hand.isEmpty()) //the player hand needs to be empty
+        assertEquals(cardS2, game.discardPile.peek()) //the discarded card should be
+        //equal to the top of the stack
+        assertTrue(player2.hasMadeMove)
+        //player flag should change
+        assertTrue(game.actionLog.last().contains("discarded"))
+        //the log needs to also include discard
+    }
+}

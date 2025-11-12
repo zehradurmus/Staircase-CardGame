@@ -1,0 +1,85 @@
+package service
+
+import entity.*
+import kotlin.test.*
+
+/**
+ * This test class verifies the functionality of the CombineCard method in PlayerActionService.
+ * It tests 3 possibilities:
+ * 1. Invalid combination of cards
+ * 2. The player not having a card
+ * 3. Valid combination of last cards and the state of the staircase
+ */
+class PlayerActionServiceCombineCardTest {
+    private lateinit var rootService: RootService
+    private lateinit var playerActionService: PlayerActionService
+    private lateinit var gameService: GameService
+
+
+    private lateinit var game: CardStairsGame
+    private lateinit var player1: Player
+    private lateinit var player2: Player
+
+    private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
+    private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
+    private val cardH2 = Card(CardSuit.CLUBS, CardValue.SEVEN)
+
+    @BeforeTest
+    fun setUp() {
+        rootService = RootService()
+        gameService = GameService(rootService)
+        game = CardStairsGame()
+        player1 = Player(name = "Alice")
+        player2 = Player(name = "Bob")
+        game.players.add(player1)
+        game.players.add(player2)
+    }
+
+
+    /**
+     * This test should fail and throw illegalArgumentException because the card combination is invalid
+     */
+    @Test
+    fun testCombineCardFalseCombination() {
+        player1.hasMadeMove = false
+        player1.hasDestroyedCard = false
+        player1.hand.add(cardS2)
+        game.staircase[0].push(cardH3)
+
+        assertFailsWith<IllegalArgumentException> {
+            playerActionService.combineCard(cardS2, cardH3)
+        }
+    }
+    /**
+    * This test should throw IllegalArgumentException because the player does not have a hand card
+    */
+    @Test
+    fun testCombineCardPlayerDoesNotHaveHandCard() {
+        player1.hasMadeMove = false
+        player1.hasDestroyedCard = false
+        game.staircase[0].push(cardH3)
+        player1.hand.clear() //empty player's hand
+
+        assertFailsWith<IllegalArgumentException> {
+            playerActionService.combineCard(cardH3, cardH3)
+        }
+    }
+
+    /**
+     * This test proves whether the game ends when the staircase is empty
+     */
+    @Test
+    fun testCombineCardGameDoesNotEndWhenStaircaseEmpty() {
+        player1.hasMadeMove = false
+        player1.hasDestroyedCard = false
+        player1.hand.add(cardS2)
+        game.staircase[0].push(cardH2)
+
+        playerActionService.combineCard(cardS2, cardH2)
+
+        assertTrue(game.staircase.all {it.isEmpty()}) //check if the staircase is empty after valid combination
+        assertTrue(game.actionLog.any {it.contains("wins")|| it.contains("draw")})//check if the
+        // action log includes 'wins' or 'draw' to conclude the ending of the game
+        }
+    }
+

@@ -10,4 +10,39 @@ package service
  *
  * @see AbstractRefreshingService
  */
-interface Refreshable
+interface Refreshable{
+    /**
+     * performs refreshes in UI after a new game is started
+     */
+    fun refreshAfterStartNewGame(){}
+
+    /**
+     * performs refreshes in UI after the game has ended
+     */
+    fun refreshAfterGameEnd(){}
+
+    /**
+     * performs refreshes in UI after a card is drawn
+     */
+    fun refreshAfterDrawCard(){}
+
+    /**
+     * performs refreshes in UI after cards have been combined
+     */
+    fun refreshAfterCombineCard(){}
+
+    /**
+     * performs refreshes in UI after a card has been discarded
+     */
+    fun refreshAfterDiscardCard(){}
+
+    /**
+     * performs refreshes in UI after a card has been destroyed.
+     */
+    fun refreshAfterDestroyCard(){}
+
+    /**
+     * performs refreshes in UI after a turn has ended and the next player is active
+     */
+    fun refreshAfterEndTurn(){}
+}

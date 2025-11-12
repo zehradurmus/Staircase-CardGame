@@ -1,0 +1,91 @@
+package service
+
+import entity.*
+import kotlin.test.*
+
+/**
+ * This test class verifies the functionality of the DestroyCard method in PLayerActionService
+ * It tests 3 possibilities:
+ * 1. Success
+ * 2. Failure due to insufficient points of the player
+ * 3. Success resulting in an empty staircase which should trigger the end of the game.
+ */
+class PlayerActionServiceDestroyCardTest {
+    private lateinit var rootService: RootService
+    private lateinit var playerActionService: PlayerActionService
+    private lateinit var gameService: GameService
+
+
+    private lateinit var game: CardStairsGame
+    private lateinit var player1: Player
+    private lateinit var player2: Player
+
+    private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
+    private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
+
+
+    @BeforeTest
+    fun setUp() {
+        rootService = RootService()
+        gameService = GameService(rootService)
+        game = CardStairsGame()
+        player1 = Player(name = "Alice")
+        player2 = Player(name = "Bob")
+        game.players.add(player1)
+        game.players.add(player2)
+        game.currentPlayer = 0
+    }
+
+    /**
+     * Tests successful execution.
+     */
+    @Test
+    fun destroyCardSuccess() {
+        player1.score = 10
+        player2.hasDestroyedCard = false
+        player2.hasMadeMove = false
+        game.staircase[0].push(cardH3)
+
+        playerActionService.destroyCard(cardH3)
+
+        assertTrue(game.staircase[0].isEmpty()) //checks if the destroyed card is removed from the staircase
+        assertEquals(cardH3, game.discardPile.peek()) //checks if the discard pile containt
+        //the destroyed card
+
+        assertEquals(5, player1.score)//check if the player score is deducted by 5 points
+        assertTrue(game.lastCardRemoved) //check if the lastCardRemoved flag is changed
+        assertTrue(game.actionLog.last().contains("destroyed")) //update log
+
+    }
+
+    /**
+     * This test should throw IllegalStateException if the player does not have enough points.
+     */
+    @Test
+    fun destroyCardNotEnoughPoints() {
+        player2.score = 4
+        player2.hasDestroyedCard = false
+        player2.hasMadeMove = false
+        game.staircase[0].push(cardS2)
+
+        assertFailsWith<IllegalStateException> {
+            playerActionService.destroyCard(cardS2)
+        }
+    }
+
+    /**
+     * This test should trigger the end of the game when the last card is removed from the staircase.
+     */
+    @Test
+    fun destroyCardEndGame() {
+        player2.score = 15
+        player2.hasDestroyedCard = false
+        player2.hasMadeMove = false
+        game.staircase[0].push(cardS2)
+
+        playerActionService.destroyCard(cardS2) //player destroys card
+        assertTrue(game.staircase.all { it.isEmpty() }) //check if the staircase is empty
+        assertTrue(game.actionLog.any { it.contains("wins") || it.contains("draw") })
+        //check if the log includes win or draw
+    }
+}

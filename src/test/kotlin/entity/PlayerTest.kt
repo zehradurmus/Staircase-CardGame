@@ -1,10 +1,17 @@
 package entity
 import kotlin.test.*
+/**
+ * This class is intended for testing the Player class.
+ *
+ * Tests if the player object is initialized correctly.
+ */
 
 
 class PlayerTest() {
 
-    //do this before a test
+    /**
+     * The there test player instances, initialized before each test.
+     */
     private lateinit var player1: Player
     private lateinit var player2: Player
     private lateinit var player3: Player
@@ -16,7 +23,9 @@ class PlayerTest() {
         player2 = Player(name = "John")
         player3 = Player(name = "Lisa")
     }
-
+    /**
+     * Tests whether the properties of a player are initialized correctly.
+     */
     @Test
         fun testPlayerInitialization() {
         //test players name
@@ -32,6 +41,12 @@ class PlayerTest() {
         //test if the collect pile is initialized as empty
         assertTrue(player3.collectPile.isEmpty())
         }
+
+    /**
+     * Test if the  player score property can be correctly
+     * modified and updated.
+     */
+
     @Test
     fun testScoreUpdate() {
         //test if the score of player 1 is updated correctly

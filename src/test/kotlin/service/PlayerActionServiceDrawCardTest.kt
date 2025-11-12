@@ -1,0 +1,89 @@
+package service
+
+import entity.*
+import kotlin.test.*
+
+/**
+ * This test class verifies the functionality of the DrawCard method in PLayerActionService
+ * It tests 3 possibilities:
+ * 1. Shuffling discard pile when draw pile is empty and successful execution
+ * 2. Successful execution
+ * 3. Failure if the player has not made a move
+ *
+ */
+
+class PlayerActionServiceDrawCardTest {
+
+    private lateinit var rootService: RootService
+    private lateinit var playerActionService: PlayerActionService
+    private lateinit var gameService: GameService
+
+
+    private lateinit var game: CardStairsGame
+    private lateinit var player1: Player
+    private lateinit var player2: Player
+
+    private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
+    private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
+
+
+    @BeforeTest
+    fun setUp() {
+        rootService = RootService()
+        gameService = GameService(rootService)
+        game = CardStairsGame()
+        player1 = Player(name = "Alice")
+        player2 = Player(name = "Bob")
+        game.players.add(player1)
+        game.players.add(player2)
+        game.currentPlayer = 0
+    }
+//
+
+
+    /**
+     * This test should shuffle discard pile if draw pile is empty
+     */
+    @Test
+    fun drawCardShuffle() {
+        player1.hasMadeMove = true
+        assertTrue(game.drawPile.isEmpty()) //the draw pile should be empty
+        game.discardPile.push(cardS2) //adding two cards to the discard pile
+        game.discardPile.push(cardH3)
+
+        playerActionService.drawCard() //player draws a card and shuffling happens
+
+        assertTrue(game.discardPile.isEmpty()) //discard pile should be empty after the shuffle
+        assertEquals(1, game.drawPile.size)
+        assertEquals(1, player1.hand.size)
+
+    }
+
+    /**
+     * This test should succeed.
+     */
+    @Test
+    fun drawCardSucceed() {
+        player1.hasMadeMove = true //player makes a move
+        game.drawPile.push(cardS2) //draw pile is not empty
+        val handSizeBefore = player1.hand.size // the number of cards before the player draws a card
+        playerActionService.drawCard() //player draws a card
+
+        assertTrue(player1.hand.contains(cardS2)) //player hand should contain S2
+        assertEquals( handSizeBefore + 1, player1.hand.size )
+        //the number of player cards should be incremented by  one
+        }
+
+
+    /**
+     * This test should throw IllegalStateException because the player has not made a move.
+     *
+     */
+    @Test
+    fun drawCardPlayerHasNotMadeMove() {
+        player1.hasMadeMove = false
+
+        assertFailsWith<IllegalStateException> { playerActionService.drawCard()
+        }
+    }
+}
