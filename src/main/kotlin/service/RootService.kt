@@ -10,12 +10,12 @@ class RootService {
     /**
      * Service responsbile for managing game logic
      */
-    val gameService = GameService(this)
+    var gameService = GameService(this)
 
     /**
      * Service responsible for managing player actions
      */
-    val playerActionService = PlayerActionService(this)
+    var playerActionService = PlayerActionService(this)
 
     /**
      * the currently active game instance state. If its null, it means no game is running

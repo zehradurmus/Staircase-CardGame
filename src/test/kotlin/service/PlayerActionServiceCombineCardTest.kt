@@ -15,7 +15,6 @@ class PlayerActionServiceCombineCardTest {
     private lateinit var playerActionService: PlayerActionService
     private lateinit var gameService: GameService
 
-
     private lateinit var game: CardStairsGame
     private lateinit var player1: Player
     private lateinit var player2: Player
@@ -28,11 +27,17 @@ class PlayerActionServiceCombineCardTest {
     fun setUp() {
         rootService = RootService()
         gameService = GameService(rootService)
+        playerActionService = PlayerActionService(rootService)
+
+        rootService.gameService = gameService
+        rootService.playerActionService = playerActionService
+
         game = CardStairsGame()
         player1 = Player(name = "Alice")
         player2 = Player(name = "Bob")
         game.players.add(player1)
         game.players.add(player2)
+        game.currentPlayer = 0
     }
 
 
