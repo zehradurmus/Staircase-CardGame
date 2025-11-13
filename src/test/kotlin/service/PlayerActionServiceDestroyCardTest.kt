@@ -39,6 +39,9 @@ class PlayerActionServiceDestroyCardTest {
         game.players.add(player1)
         game.players.add(player2)
         game.currentPlayer = 0
+
+        rootService.currentGame = game
+
     }
 
     /**

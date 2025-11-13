@@ -25,12 +25,12 @@ class PlayerActionServiceCombineCardTest {
 
     @BeforeTest
     fun setUp() {
-        rootService = RootService()
-        gameService = GameService(rootService)
-        playerActionService = PlayerActionService(rootService)
+        rootService = RootService() //create RootService object
+        gameService = GameService(rootService) //create GameService object
+        playerActionService = PlayerActionService(rootService) //create PlayerActionService object
 
-        rootService.gameService = gameService
-        rootService.playerActionService = playerActionService
+        rootService.gameService = gameService //allow rootService to reach gameService directly
+        rootService.playerActionService = playerActionService //allow rootService to reach playerActionService directly
 
         game = CardStairsGame()
         player1 = Player(name = "Alice")
@@ -38,6 +38,8 @@ class PlayerActionServiceCombineCardTest {
         game.players.add(player1)
         game.players.add(player2)
         game.currentPlayer = 0
+
+        rootService.currentGame = game
     }
 
 

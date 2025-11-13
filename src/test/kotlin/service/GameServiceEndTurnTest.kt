@@ -34,6 +34,9 @@ class GameServiceEndTurnTest {
         player2 = Player(name = "Bob")
         game.players.add(player1)
         game.players.add(player2)
+
+        rootService.currentGame = game
+
     }
 
     /**

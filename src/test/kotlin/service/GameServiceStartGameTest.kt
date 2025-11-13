@@ -10,19 +10,20 @@ import kotlin.test.*
  */
 
 class GameServiceStartGameTest {
+
     private lateinit var rootService: RootService
     private lateinit var gameService: GameService
     private lateinit var game: CardStairsGame
 
     @BeforeTest
     fun setUp() {
-        rootService = RootService()
-        gameService = GameService(rootService)
+        rootService = RootService() //create RootService object
+        gameService = GameService(rootService) //create GameService object
 
-        rootService.gameService = gameService
+        rootService.gameService = gameService //allow rootService to reach gameService directly
 
-        game = CardStairsGame()
-        rootService.currentGame = null
+        game = CardStairsGame() //create CardStairsGame object
+        rootService.currentGame = null //indicate game has not begun yet
     }
 
     /**
