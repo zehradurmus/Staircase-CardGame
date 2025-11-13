@@ -114,9 +114,12 @@ class PlayerActionServiceCombineCardTest {
     fun testCombineCardTriggerEndGame() {
         player1.hasMadeMove = false
         player1.score = 10
+        player1.hand.clear()
         player1.hand.add(cardS2)
+
+        game.staircase.forEach {it.clear()}
+
         game.staircase[0].push(cardH2)
-        game.staircase[1].push(cardH3)
 
         playerActionService.combineCard(cardS2, cardH2)
         assertFalse(player1.hand.contains(cardS2))
