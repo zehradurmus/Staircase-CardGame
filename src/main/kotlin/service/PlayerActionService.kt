@@ -144,6 +144,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //the staircase is changed
         game.lastCardRemoved = true
+        player.hasMadeMove = true
+        player.hasDestroyedCard = true
 
         val logMessage = "Player ${player.name} has destroyed ${destroyedCard.suit} ${destroyedCard.value}"
         game.actionLog.add(logMessage)

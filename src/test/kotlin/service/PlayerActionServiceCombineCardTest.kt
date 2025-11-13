@@ -21,7 +21,7 @@ class PlayerActionServiceCombineCardTest {
 
     private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
     private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
-    private val cardH2 = Card(CardSuit.CLUBS, CardValue.SEVEN)
+    private val cardH2 = Card(CardSuit.CLUBS, CardValue.TWO)
 
     @BeforeTest
     fun setUp() {
