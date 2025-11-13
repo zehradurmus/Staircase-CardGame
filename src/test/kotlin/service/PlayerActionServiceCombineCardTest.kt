@@ -57,9 +57,10 @@ class PlayerActionServiceCombineCardTest {
             playerActionService.combineCard(cardS2, cardH3)
         }
     }
+
     /**
-    * This test should throw IllegalArgumentException because the player does not have a hand card
-    */
+     * This test should throw IllegalArgumentException because the player does not have a hand card
+     */
     @Test
     fun testCombineCardPlayerDoesNotHaveHandCard() {
         player1.hasMadeMove = false
@@ -84,9 +85,45 @@ class PlayerActionServiceCombineCardTest {
 
         playerActionService.combineCard(cardS2, cardH2)
 
-        assertTrue(game.staircase.all {it.isEmpty()}) //check if the staircase is empty after valid combination
-        assertTrue(game.actionLog.any {it.contains("wins")|| it.contains("draw")})//check if the
+        assertTrue(game.staircase.all { it.isEmpty() }) //check if the staircase is empty after valid combination
+        assertTrue(game.actionLog.any { it.contains("wins") || it.contains("draw") })//check if the
         // action log includes 'wins' or 'draw' to conclude the ending of the game
-        }
     }
+
+    @Test
+    fun testCombineCardCalculatePoints() {
+        player1.hasMadeMove = false
+        player1.score = 10
+        player1.hand.add(cardS2)
+        game.staircase[0].push(cardH2)
+        game.staircase[1].push(cardH3)
+
+        playerActionService.combineCard(cardS2, cardH2)
+        assertTrue(game.staircase[0].isEmpty())
+        assertFalse(player1.hand.contains(cardS2))
+        assertTrue(player1.collectPile.contains(cardS2))
+        assertTrue(player1.collectPile.contains(cardH2))
+        assertEquals(30,player1.score)
+        assertTrue(game.lastCardRemoved)
+        assertTrue(player1.hasMadeMove)
+        assertFalse(game.staircase.all { it.isEmpty() })
+    }
+
+    @Test
+    fun testCombineCardTriggerEndGame() {
+        player1.hasMadeMove = false
+        player1.score = 10
+        player1.hand.add(cardS2)
+        game.staircase[0].push(cardH2)
+        game.staircase[1].push(cardH3)
+
+        playerActionService.combineCard(cardS2, cardH2)
+        assertFalse(player1.hand.contains(cardS2))
+        assertTrue(player1.collectPile.contains(cardS2))
+        assertTrue(player1.collectPile.contains(cardH2))
+        assertEquals(30,player1.score)
+        assertTrue(game.staircase.all { it.isEmpty() })
+    }
+
+}
 

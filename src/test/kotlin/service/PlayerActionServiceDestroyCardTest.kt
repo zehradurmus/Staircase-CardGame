@@ -50,8 +50,8 @@ class PlayerActionServiceDestroyCardTest {
     @Test
     fun destroyCardSuccess() {
         player1.score = 10
-        player2.hasDestroyedCard = false
-        player2.hasMadeMove = false
+        player1.hasDestroyedCard = false
+        player1.hasMadeMove = false
         game.staircase[0].push(cardH3)
 
         playerActionService.destroyCard(cardH3)
@@ -71,9 +71,9 @@ class PlayerActionServiceDestroyCardTest {
      */
     @Test
     fun destroyCardNotEnoughPoints() {
-        player2.score = 4
-        player2.hasDestroyedCard = false
-        player2.hasMadeMove = false
+        player1.score = 4
+        player1.hasDestroyedCard = false
+        player1.hasMadeMove = false
         game.staircase[0].push(cardS2)
 
         assertFailsWith<IllegalStateException> {
@@ -86,9 +86,9 @@ class PlayerActionServiceDestroyCardTest {
      */
     @Test
     fun destroyCardEndGame() {
-        player2.score = 15
-        player2.hasDestroyedCard = false
-        player2.hasMadeMove = false
+        player1.score = 15
+        player1.hasDestroyedCard = false
+        player1.hasMadeMove = false
         game.staircase[0].push(cardS2)
 
         playerActionService.destroyCard(cardS2) //player destroys card

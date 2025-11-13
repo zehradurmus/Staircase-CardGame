@@ -46,6 +46,9 @@ class GameServiceStartGameTest {
         val players = listOf("Alice", "Bob")
         gameService.startGame(players)
 
+        val game = rootService.currentGame
+        assertNotNull(game)
+
         //checks if the staircase includes 15 cards
         val totalStaircaseCards = game.staircase.sumOf { it.size }
         assertEquals(15, totalStaircaseCards)
@@ -67,6 +70,8 @@ class GameServiceStartGameTest {
         val players = listOf("Alice", "Bob")
         gameService.startGame(players)
 
+        val game = rootService.currentGame
+        assertNotNull(game)
         //control the number of cards the player has
         assertEquals(5, game.players[0].hand.size)
         assertEquals(5, game.players[1].hand.size)

@@ -76,17 +76,22 @@ class PlayerActionServiceDiscardCardTest {
      */
     @Test
     fun discardCardSuccess() {
-        player2.hasMadeMove = false
-        player2.hand.add(cardS2)
-        game.drawPile.clear()
+        player1.hasMadeMove = false
+        player1.hand.add(cardS2)
+        game.drawPile.push(cardH3)
+        val handSizeBefore = player1.hand.size
 
         playerActionService.discardCard(cardS2)
-        assertTrue(player2.hand.isEmpty()) //the player hand needs to be empty
+
+        assertTrue(player1.hasMadeMove) //the player hand needs to be empty
         assertEquals(cardS2, game.discardPile.peek()) //the discarded card should be
         //equal to the top of the stack
-        assertTrue(player2.hasMadeMove)
+        assertTrue(player1.hasMadeMove)
         //player flag should change
         assertTrue(game.actionLog.last().contains("discarded"))
         //the log needs to also include discard
+        assertEquals(handSizeBefore, player1.hand.size)
+        assertFalse(player1.hand.contains(cardS2))
+        assertTrue(player1.hand.contains(cardH3))
     }
 }
