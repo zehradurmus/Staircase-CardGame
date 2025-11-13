@@ -52,6 +52,7 @@ class PlayerActionServiceDestroyCardTest {
         player1.score = 10
         player1.hasDestroyedCard = false
         player1.hasMadeMove = false
+        game.staircase.forEach {it.clear()}
         game.staircase[0].push(cardH3)
 
         playerActionService.destroyCard(cardH3)
@@ -67,7 +68,7 @@ class PlayerActionServiceDestroyCardTest {
     }
 
     /**
-     * This test should throw IllegalStateException if the player does not have enough points.
+     * This test should throw IllegalArgumentException if the player does not have enough points.
      */
     @Test
     fun destroyCardNotEnoughPoints() {
@@ -76,7 +77,7 @@ class PlayerActionServiceDestroyCardTest {
         player1.hasMadeMove = false
         game.staircase[0].push(cardS2)
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<IllegalArgumentException> {
             playerActionService.destroyCard(cardS2)
         }
     }

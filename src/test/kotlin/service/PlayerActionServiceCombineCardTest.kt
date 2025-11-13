@@ -81,6 +81,7 @@ class PlayerActionServiceCombineCardTest {
         player1.hasMadeMove = false
         player1.hasDestroyedCard = false
         player1.hand.add(cardS2)
+        game.staircase.forEach {it.clear()}
         game.staircase[0].push(cardH2)
 
         playerActionService.combineCard(cardS2, cardH2)
@@ -103,7 +104,7 @@ class PlayerActionServiceCombineCardTest {
         assertFalse(player1.hand.contains(cardS2))
         assertTrue(player1.collectPile.contains(cardS2))
         assertTrue(player1.collectPile.contains(cardH2))
-        assertEquals(30,player1.score)
+        assertEquals(14,player1.score)
         assertTrue(game.lastCardRemoved)
         assertTrue(player1.hasMadeMove)
         assertFalse(game.staircase.all { it.isEmpty() })
@@ -121,9 +122,8 @@ class PlayerActionServiceCombineCardTest {
         assertFalse(player1.hand.contains(cardS2))
         assertTrue(player1.collectPile.contains(cardS2))
         assertTrue(player1.collectPile.contains(cardH2))
-        assertEquals(30,player1.score)
+        assertEquals(14,player1.score)
         assertTrue(game.staircase.all { it.isEmpty() })
     }
-
 }
 

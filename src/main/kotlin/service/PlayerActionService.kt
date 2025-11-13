@@ -103,6 +103,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         //Draw card will automatically be called.
         drawCard()
 
+
         onAllRefreshables { refreshAfterDiscardCard() }
 
     }
