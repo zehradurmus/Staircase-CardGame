@@ -18,6 +18,9 @@ class GameServiceStartGameTest {
     fun setUp() {
         rootService = RootService()
         gameService = GameService(rootService)
+
+        rootService.gameService = gameService
+
         game = CardStairsGame()
         rootService.currentGame = null
     }

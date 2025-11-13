@@ -30,6 +30,11 @@ class PlayerActionServiceDiscardCardTest {
     fun setUp() {
         rootService = RootService()
         gameService = GameService(rootService)
+        playerActionService = PlayerActionService(rootService)
+
+        rootService.gameService = gameService
+        rootService.playerActionService = playerActionService
+
         game = CardStairsGame()
         player1 = Player(name = "Alice")
         player2 = Player(name = "Bob")

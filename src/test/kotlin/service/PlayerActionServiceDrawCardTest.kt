@@ -32,6 +32,11 @@ class PlayerActionServiceDrawCardTest {
         rootService = RootService()
         gameService = GameService(rootService)
         game = CardStairsGame()
+        playerActionService = PlayerActionService(rootService)
+
+        rootService.gameService = gameService
+        rootService.playerActionService = playerActionService
+
         player1 = Player(name = "Alice")
         player2 = Player(name = "Bob")
         game.players.add(player1)

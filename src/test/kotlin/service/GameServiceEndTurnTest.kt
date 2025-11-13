@@ -26,6 +26,9 @@ class GameServiceEndTurnTest {
     fun setUp() {
         rootService = RootService()
         gameService = GameService(rootService)
+
+        rootService.gameService = gameService
+
         game = CardStairsGame()
         player1 = Player(name = "Alice")
         player2 = Player(name = "Bob")
