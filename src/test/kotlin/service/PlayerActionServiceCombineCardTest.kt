@@ -17,7 +17,6 @@ class PlayerActionServiceCombineCardTest {
 
     private lateinit var game: CardStairsGame
     private lateinit var player1: Player
-    private lateinit var player2: Player
 
     private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
     private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
@@ -32,11 +31,9 @@ class PlayerActionServiceCombineCardTest {
         rootService.gameService = gameService //allow rootService to reach gameService directly
         rootService.playerActionService = playerActionService //allow rootService to reach playerActionService directly
 
-        game = CardStairsGame()
+        game = CardStairsGame() //create CardStairsGame object
         player1 = Player(name = "Alice")
-        player2 = Player(name = "Bob")
         game.players.add(player1)
-        game.players.add(player2)
         game.currentPlayer = 0
 
         rootService.currentGame = game
@@ -91,6 +88,11 @@ class PlayerActionServiceCombineCardTest {
         // action log includes 'wins' or 'draw' to conclude the ending of the game
     }
 
+    /**
+     * Tests whether the values of the combined cards are calculated correctly in a successful
+     * card combination scenario
+     */
+
     @Test
     fun testCombineCardCalculatePoints() {
         player1.hasMadeMove = false
@@ -110,6 +112,9 @@ class PlayerActionServiceCombineCardTest {
         assertFalse(game.staircase.all { it.isEmpty() })
     }
 
+    /**
+     * Tests whether the game comes to end when the staircase is cleared.
+     */
     @Test
     fun testCombineCardTriggerEndGame() {
         player1.hasMadeMove = false
@@ -117,13 +122,13 @@ class PlayerActionServiceCombineCardTest {
         player1.hand.clear()
         player1.hand.add(cardS2)
 
-        game.staircase.forEach {it.clear()}
+        game.staircase.forEach {it.clear()} //clear the staircase
 
         game.staircase[0].push(cardH2)
 
-        playerActionService.combineCard(cardS2, cardH2)
-        assertFalse(player1.hand.contains(cardS2))
-        assertTrue(player1.collectPile.contains(cardS2))
+        playerActionService.combineCard(cardS2, cardH2) // combine with the only card on the staircase
+        assertFalse(player1.hand.contains(cardS2)) //player hand should not include S2 because the cards are combined
+        assertTrue(player1.collectPile.contains(cardS2)) //cards S2 and H2 should be in the collect pile
         assertTrue(player1.collectPile.contains(cardH2))
         assertEquals(14,player1.score)
         assertTrue(game.staircase.all { it.isEmpty() })

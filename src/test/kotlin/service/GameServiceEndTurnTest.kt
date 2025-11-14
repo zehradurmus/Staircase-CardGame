@@ -17,25 +17,23 @@ class GameServiceEndTurnTest {
 
     private lateinit var game: CardStairsGame
     private lateinit var player1: Player
-    private lateinit var player2: Player
 
     private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
     private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
 
     @BeforeTest
     fun setUp() {
-        rootService = RootService()
-        gameService = GameService(rootService)
+        rootService = RootService() //create RootService object
+        gameService = GameService(rootService) //create GameService object
 
-        rootService.gameService = gameService
+        rootService.gameService = gameService //allow rootService to reach gameService directly
 
-        game = CardStairsGame()
-        player1 = Player(name = "Alice")
-        player2 = Player(name = "Bob")
+        game = CardStairsGame() //create CardStairsGame object
+        player1 = Player(name = "Alice")   //set up player1
         game.players.add(player1)
-        game.players.add(player2)
+        game.currentPlayer = 0
 
-        rootService.currentGame = game
+        rootService.currentGame = game //connect game to services
 
     }
 

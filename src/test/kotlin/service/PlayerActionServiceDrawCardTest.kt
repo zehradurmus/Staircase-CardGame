@@ -21,7 +21,6 @@ class PlayerActionServiceDrawCardTest {
 
     private lateinit var game: CardStairsGame
     private lateinit var player1: Player
-    private lateinit var player2: Player
 
     private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
     private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
@@ -29,25 +28,21 @@ class PlayerActionServiceDrawCardTest {
 
     @BeforeTest
     fun setUp() {
-        rootService = RootService()
-        gameService = GameService(rootService)
-        game = CardStairsGame()
-        playerActionService = PlayerActionService(rootService)
+        rootService = RootService() //create RootService object
+        gameService = GameService(rootService) //create GameService object
+        playerActionService = PlayerActionService(rootService) //create PlayerActionService object
 
-        rootService.gameService = gameService
-        rootService.playerActionService = playerActionService
+        rootService.gameService = gameService //allow rootService to reach gameService directly
+        rootService.playerActionService = playerActionService //allow rootService to reach PlayerActionService directly
 
-        player1 = Player(name = "Alice")
-        player2 = Player(name = "Bob")
+        game = CardStairsGame() //create CardStairsGame object
+        player1 = Player(name = "Alice")   //set up player1
         game.players.add(player1)
-        game.players.add(player2)
         game.currentPlayer = 0
 
-        rootService.currentGame = game
+        rootService.currentGame = game //connect game to services
 
     }
-//
-
 
     /**
      * This test should shuffle discard pile if draw pile is empty
@@ -68,7 +63,7 @@ class PlayerActionServiceDrawCardTest {
     }
 
     /**
-     * This test should succeed.
+     * Tests the successful execution of draw card.
      */
     @Test
     fun drawCardSucceed() {
