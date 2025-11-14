@@ -17,6 +17,8 @@ class PlayerActionServiceCombineCardTest {
 
     private lateinit var game: CardStairsGame
     private lateinit var player1: Player
+    private lateinit var player2: Player
+
 
     private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
     private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
@@ -33,7 +35,9 @@ class PlayerActionServiceCombineCardTest {
 
         game = CardStairsGame() //create CardStairsGame object
         player1 = Player(name = "Alice")
+        player2 = Player(name = "Bob")
         game.players.add(player1)
+        game.players.add(player2)
         game.currentPlayer = 0
 
         rootService.currentGame = game

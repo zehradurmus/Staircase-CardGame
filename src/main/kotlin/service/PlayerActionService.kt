@@ -100,10 +100,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val logMessage = "Player ${player.name} has discarded ${handCard.suit} ${handCard.value}"
         game.actionLog.add(logMessage)
 
-        //Draw card will automatically be called.
-        drawCard()
-
-
         onAllRefreshables { refreshAfterDiscardCard() }
 
     }
