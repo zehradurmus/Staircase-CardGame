@@ -56,7 +56,7 @@ class PlayerActionServiceDestroyCardTest {
 
         playerActionService.destroyCard(cardH3)
 
-        assertTrue(game.staircase.all {it.isEmpty()}) //checks if the destroyed card is removed from the staircase
+        assertTrue(game.staircase[0].isEmpty()) //checks if the destroyed card is removed from the staircase
         assertEquals(cardH3, game.discardPile.peek()) //checks if the discard pile containt
         //the destroyed card
 

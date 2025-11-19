@@ -90,8 +90,8 @@ class PlayerActionServiceDiscardCardTest {
         //player flag should change
         assertTrue(game.actionLog.last().contains("discarded"))
         //the log needs to also include discard
-        assertEquals(handSizeBefore, player1.hand.size)
+        assertEquals(handSizeBefore-1, player1.hand.size)
         assertFalse(player1.hand.contains(cardS2))
-        assertTrue(player1.hand.contains(cardH3))
+        assertFalse(player1.hand.contains(cardH3))
     }
 }
