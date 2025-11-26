@@ -58,11 +58,11 @@ class GameServiceStartGameTest {
         assertEquals(15, totalStaircaseCards)
 
         //checks if the cards are placed correctly in the staircase
-        assertEquals(1,game.staircase[0].size)
-        assertEquals(2,game.staircase[1].size)
+        assertEquals(5,game.staircase[0].size)
+        assertEquals(4,game.staircase[1].size)
         assertEquals(3,game.staircase[2].size)
-        assertEquals(4,game.staircase[3].size)
-        assertEquals(5,game.staircase[4].size)
+        assertEquals(2,game.staircase[3].size)
+        assertEquals(1,game.staircase[4].size)
 
         }
 

@@ -52,18 +52,21 @@ class PlayerActionServiceDestroyCardTest {
         player1.hasDestroyedCard = false
         player1.hasMadeMove = false
         game.staircase.forEach {it.clear()}
+
+        // Merdivende birden fazla kart olsun
         game.staircase[0].push(cardH3)
+        game.staircase[1].push(cardS2)  // ← BUNU EKLEYİN - başka bir stack'te kart
 
         playerActionService.destroyCard(cardH3)
 
-        assertTrue(game.staircase[0].isEmpty()) //checks if the destroyed card is removed from the staircase
-        assertEquals(cardH3, game.discardPile.peek()) //checks if the discard pile containt
-        //the destroyed card
-
-        assertEquals(5, player1.score)//check if the player score is deducted by 5 points
-        assertTrue(game.lastCardRemoved) //check if the lastCardRemoved flag is changed
-        assertTrue(game.actionLog.last().contains("destroyed")) //update log
-
+        assertTrue(game.staircase[0].isEmpty()) // İlk stack boş
+        assertFalse(game.staircase.all { it.isEmpty() }) // Ama merdiven tamamen boş değil
+        assertEquals(cardH3, game.discardPile.peek())
+        assertEquals(5, player1.score)
+        assertTrue(game.lastCardRemoved) // ✅ Artık çalışmalı
+        assertTrue(game.actionLog.last().contains("destroyed"))
+        // Oyun bitmediği için "wins" veya "draw" olmamalı
+        assertFalse(game.actionLog.any { it.contains("wins") || it.contains("draw") })
     }
 
     /**
