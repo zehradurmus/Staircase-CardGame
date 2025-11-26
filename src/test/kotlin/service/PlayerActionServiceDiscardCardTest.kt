@@ -26,6 +26,11 @@ class PlayerActionServiceDiscardCardTest {
     private val cardS2 = Card(CardSuit.SPADES, CardValue.TWO)
     private val cardH3 = Card(CardSuit.HEARTS, CardValue.THREE)
 
+    /**
+     * Sets up the test environment before each test function execution.
+     * Initializes the service layer components and sets up a new [CardStairsGame]
+     * with two playersAlice and Bob, setting Alice as the current player.
+     */
     @BeforeTest
     fun setUp() {
         rootService = RootService() //create RootService object

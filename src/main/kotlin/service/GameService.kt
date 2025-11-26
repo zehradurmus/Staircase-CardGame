@@ -36,9 +36,15 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         //Prepare card deck
         val allCards = prepareShuffledDeck()
 
-        //Create staircase (15 cards)
-        for (i in 0 until 5) { // 5 Stacks
-            for (j in 0..i) { //For each stack
+        // Create staircase (15 cards)
+        for (i in 0 until 5) { // 5 Stacks (i=0, 1, 2, 3, 4)
+            // DÜZELTME: Kart sayısını 5 - i'ye göre belirler.
+            // i=0 için: (0..4) -> 5 kart
+            // i=4 için: (4..4) -> 1 kart
+            val requiredCards = 5 - i
+
+            // requiredCards kadar kartı yığına ekle
+            repeat(requiredCards) {
                 //Remove the card from the top of deck and add it to the stack
                 val card = allCards.removeFirst()
                 newGame.staircase[i].push(card)

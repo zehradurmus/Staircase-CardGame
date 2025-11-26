@@ -15,6 +15,10 @@ class GameServiceStartGameTest {
     private lateinit var gameService: GameService
     private lateinit var game: CardStairsGame
 
+    /**
+     * Sets up the test environment before each test function execution.
+     *
+     */
     @BeforeTest
     fun setUp() {
         rootService = RootService() //create RootService object
