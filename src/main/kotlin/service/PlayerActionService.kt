@@ -10,6 +10,7 @@ import java.util.Stack
  * @param rootService The central service hub for accessing other services and entities
  */
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
+
     /**
      * Combines a card from the player's hand and a card on the  staircase.
      * The suits or values of the cards should match, the player should not have already made a move
@@ -42,6 +43,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             }
         }
 
+        //Get position of the staircase card before removing it
+        val (xPos, yPos) = getStaircasePosOfCard(staircaseCard)
+
         require(foundStack != null) //the stack cannot be null
 
         //removing the staircase card and the player's card to add them to the collect pile
@@ -67,7 +71,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player.hasMadeMove = true
 
         val logMessage = "Player ${player.name} has combined ${handCard.suit} ${handCard.value} " +
-                "and ${staircaseCard.suit} ${staircaseCard.value}"
+                "and ${staircaseCard.suit} ${staircaseCard.value} from position ($xPos, $yPos)"
         game.actionLog.add(logMessage)
 
         onAllRefreshables { refreshAfterCombineCard() }
@@ -131,6 +135,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             }
         }
 
+        //Get position of the staircase card before removing it
+        val (xPos, yPos) = getStaircasePosOfCard(staircaseCard)
+
         require(foundStack != null)
 
         //add the destroyed card to the discard pile and deduct 5 points from the player
@@ -140,10 +147,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //the staircase is changed
         game.lastCardRemoved = true
-        player.hasMadeMove = true
         player.hasDestroyedCard = true
 
-        val logMessage = "Player ${player.name} has destroyed ${destroyedCard.suit} ${destroyedCard.value}"
+        val logMessage = "Player ${player.name} has destroyed ${destroyedCard.suit} ${destroyedCard.value} from position ($xPos, $yPos)"
         game.actionLog.add(logMessage)
 
         //if the staircase is empty, game ends
@@ -223,12 +229,32 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     }
 
     /**
+     * Gets the position of a card on the staircase.
+     *
+     * @param card the card to find on the staircase
+     * @return Pair of x,y coordinates where x is the stack index and y is the position in the stack
+     * @throws IllegalArgumentException if the card is not on the staircase
+     */
+    private fun getStaircasePosOfCard(card: Card): Pair<Int, Int> {
+        val game = rootService.currentGame
+        checkNotNull(game)
+
+        game.staircase.forEachIndexed { stackIndex, stack ->
+            stack.forEachIndexed { cardIndex, stackCard ->
+                if (stackCard == card) {
+                    return Pair(stackIndex+1, cardIndex+1)
+                }
+            }
+        }
+        throw IllegalArgumentException("Card is not on the staircase")
+    }
+
+    /**
      * Calculates the value of each card based on its rank.
      *
      * @param card the card object whose points to be calculated
      *
      */
-
     private fun calculatePoints(card: Card): Int {
         return when (card.value) {
             CardValue.KING -> 20

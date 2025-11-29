@@ -11,6 +11,8 @@ import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.components.uicomponents.TextArea
+
+
 /**
  * CardStairsGameScene class is a BoardGameScene that displays the staircase and all game components..
  *
@@ -36,9 +38,6 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
     // List to hold all cards representing the staircase structure.
     private val staircaseViews = mutableListOf<CardView>()
 
-    // Track whether player has destroyed in their turn
-    private var destroyedThisTurn = false
-
     //LabeledStackView is used to display the piles
     private val drawPile = LabeledStackView(posX = 800.0, posY = 50.0, label = "Draw Pile")
     private val discardPile = LabeledStackView(posX = 1000.0, posY = 50.0, label = "Discard Pile")
@@ -54,13 +53,45 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
         posX = 1320.0, posY = 850.0, width = 550, height = 200,
         alignment = Alignment.CENTER_LEFT, spacing = -60)
 
+    //Score labels for each player
+    private val p1ScoreLabel = TextArea(
+        posX = 50.0, posY = 800.0, width = 200, height = 40,
+        text = "Player 1 Score: 0"
+    ).apply {
+        isDisabled = true
+    }
+
+    private val p2ScoreLabel = TextArea(
+        posX = 1320.0, posY = 800.0, width = 200, height = 40,
+        text = "Player 2 Score: 0"
+    ).apply {
+        isDisabled = true
+    }
+
+    //Overlay for turn transition
+    private val turnTransitionOverlay = Button(
+        width = 1920, height = 1080, posX = 0.0, posY = 0.0,
+        text = "Ready for the next turn? Click if the answer is yes.",
+        visual = ColorVisual(108, 168, 59),
+    ).apply {
+        isVisible = false
+        onMouseClicked = {
+            // show staircase again hide overlay and complete turn transition
+            staircaseViews.forEach { it.isVisible = true }
+            isVisible = false
+            rootService.gameService.endTurn()
+        }
+    }
+
     //This button triggers the end turn in gameService.
     private val endTurnButton = Button(width = 200, height = 60, posX = 860.0, posY = 950.0,
         text = "End Turn", visual = ColorVisual.ORANGE).apply {
         onMouseClicked = {
             val game = rootService.currentGame
             if (game != null) {
-                rootService.gameService.endTurn() } } }
+                // Hide staircase and how overlay instead of immediately ending turn
+                staircaseViews.forEach { it.isVisible = false }
+                turnTransitionOverlay.isVisible = true } } }
 
     //This button triggers the discardCard action in GameService. If the player has a currentHandCard
     //the action can be done. After discard card is called, the currentHandCard is set to null because
@@ -76,7 +107,6 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
 
     //This button triggers the destroyCard action in GameService. If the player has a currentStaircaseCard
     //the action can be called. After destroy card is called, the currentStaircaseCard is set to null because
-    //and destroyedThisTurn is set to true to avoid another destroy action.
     private val destroyButton = Button(width = 200, height = 60, posX = 1070.0, posY = 950.0,
         text = "Destroy Mode", visual = ColorVisual.RED).apply {
         onMouseClicked = {
@@ -110,7 +140,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
             p1Hand, p2Hand,
             p1CollectPile, p2CollectPile,
             endTurnButton, discardButton, destroyButton,
-            logDisplay) }
+            logDisplay, p1ScoreLabel, p2ScoreLabel, turnTransitionOverlay) }
 
     /**
      * createCardView is used to create a simple cardView with no special effects. It is used only
@@ -184,32 +214,25 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
                         if (isDestroyMode && !player.hasDestroyedCard && !player.hasMadeMove) {
                             // if in destroy mode, destroy the card
                             rootService.playerActionService.destroyCard(card)
-                            destroyedThisTurn = true
                             isDestroyMode = false //  exit mode
                             destroyButton.text = "Destroy Mode" //display destroy mode again
-
-
                         }
                         //combine check
-                        else if (currentHandCard != null) {
-                            // If a hand card is selected, attempt to combine
-                            rootService.playerActionService.combineCard(currentHandCard!!, card)
-                            currentHandCard = null
-                            destroyedThisTurn = false //if already combined, cannot destroy
-                        }
-                        //just selecting staircase card and display it in the log
                         else {
-                            currentStaircaseCard = card
-                            logDisplay.text = "Selected Staircase Card: ${card.value} of ${card.suit}"
+                            val handCard = currentHandCard
+                            // If a hand card is selected, attempt to combine
+                            if (handCard != null) {
+                                rootService.playerActionService.combineCard(handCard, card)
+                                currentHandCard = null
+                            }
+
                         }
+                    } else {
+                        showBack()
+                        isDisabled = true
                     }
                 }
-            } else {
-                showBack()
-                isDisabled = true
-            }
-        }
-    }
+            }}}
 
     /**
      * Clears and redraws all cards in the staircase based on the current game state.
@@ -256,13 +279,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
 
         val game = rootService.currentGame
 
-        val canInteract = if (game != null && isCurrentPlayer) {
-            val currentPlayer = game.players[game.currentPlayer]
-            //interaction only allowed if player has not made move yert
-            !currentPlayer.hasMadeMove
-        } else {
-            false
-        }
+        val canInteract = game != null && isCurrentPlayer && !game.players[game.currentPlayer].hasMadeMove
 
         player.hand.forEach { card ->
             val cardView = createHandCardView(card, isCurrentPlayer, canInteract)
@@ -315,12 +332,24 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
         discardPile.clear()
         game.discardPile.forEach { card ->
             val cardView = createCardView(card, cardImageLoader).apply {
-                showBack()
+                showFront()
             }
             discardPile.add(cardView)
             cardMap[card] = cardView
         }
     }
+
+    /**
+     * Updates the score labels for both players.
+     */
+    private fun updateScores() {
+        val game = rootService.currentGame
+        checkNotNull(game)
+
+        p1ScoreLabel.text = "${game.players[0].name} Score: ${game.players[0].score}"
+        p2ScoreLabel.text = "${game.players[1].name} Score: ${game.players[1].score}"
+    }
+
 
     /**
      * Updates the log with the last 5 action logs from the game state.
@@ -342,7 +371,6 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
         cardMap.clear()
         currentHandCard = null
         currentStaircaseCard = null
-        destroyedThisTurn = false
         isDestroyMode = false
 
         updateStaircase()
@@ -357,6 +385,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
         updateCollectPile(game.players[1], p2CollectPile)
 
         updateGameLog()
+        updateScores()
         endTurnButton.isDisabled = true
         discardButton.isDisabled = false
         destroyButton.isDisabled = false
@@ -373,7 +402,6 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
         //reset interaction state
         currentHandCard = null
         currentStaircaseCard = null
-        destroyedThisTurn = false
         isDestroyMode = false
         destroyButton.text = "Destroy Mode"
 
@@ -383,6 +411,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
 
         updateDrawPile() //draw pile might be empty
         updateGameLog()
+        updateScores()
         endTurnButton.isDisabled = true
         discardButton.isDisabled = false
         destroyButton.isDisabled = false
@@ -410,6 +439,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
         updateCollectPile(game.players[1], p2CollectPile)
 
         updateGameLog()
+        updateScores()
         endTurnButton.isDisabled = false //player must end turn
         discardButton.isDisabled = true
         destroyButton.isDisabled = true
@@ -433,6 +463,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
 
         updateDiscardPile()
         updateGameLog()
+        updateScores()
         endTurnButton.isDisabled = false //player needs to end turn
         discardButton.isDisabled = true
         destroyButton.isDisabled = true
@@ -453,6 +484,7 @@ class CardStairsGameScene(private val rootService: RootService) : BoardGameScene
 
         updateStaircase()
         updateDiscardPile()
+        updateGameLog()
 
         // Update hands to re-enable or disable interaction based on hasMadeMove status
         val currentPlayerIndex = game.currentPlayer

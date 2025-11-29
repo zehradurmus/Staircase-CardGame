@@ -3,7 +3,6 @@ package gui
 import service.Refreshable
 import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
-import tools.aqua.bgw.core.MenuScene
 
 /**
  * Represents the main application for the SoPra board game.
@@ -29,6 +28,7 @@ class CardStairsApplication : BoardGameApplication("CardStairs Game") , Refresha
      */
     private val endMenuScene = CardStairsEndMenuScene(rootService).apply {
         newGameButton.onMouseClicked = {
+            rootService.currentGame == null
             this@CardStairsApplication.showMenuScene(startMenuScene)
         }
         quitButton.onMouseClicked = {this@CardStairsApplication.exit()}
@@ -64,6 +64,7 @@ class CardStairsApplication : BoardGameApplication("CardStairs Game") , Refresha
      */
     override fun refreshAfterStartNewGame() {
         this.hideMenuScene()
+        this.showGameScene(gameScene)
     }
 
     /**

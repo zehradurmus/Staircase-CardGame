@@ -101,6 +101,7 @@ class CardStairsStartMenuScene(val rootService: RootService, val cardStairsGameA
     ).apply {
         visual = ColorVisual(136, 221, 136)
         onMouseClicked = {
+                rootService.currentGame = null
                 rootService.gameService.startGame(listOf(
                 p1input.text.trim(),
                 p2input.text.trim()
